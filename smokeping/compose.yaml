@@ -1,0 +1,21 @@
+# SmokePing (B-55, 3.7): histórico de latência e perda (casa, ISP, internet). Só gráficos,
+# sem ações: sem password (princípio 9). Configuração e RRDs no IronWolf.
+services:
+  smokeping:
+    image: lscr.io/linuxserver/smokeping:2.9.0-r0-ls193
+    container_name: smokeping
+    restart: unless-stopped
+    ports:
+      - "8090:80"
+    volumes:
+      - /srv/dev-disk-by-uuid-d9adc1b3-9d62-46d5-894b-88e1aba73c45/docker/appdata/smokeping/config:/config
+      - /srv/dev-disk-by-uuid-d9adc1b3-9d62-46d5-894b-88e1aba73c45/docker/appdata/smokeping/data:/data
+    environment:
+      - PUID=1000
+      - PGID=100
+      - TZ=Europe/Lisbon
+    mem_limit: 256m
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
