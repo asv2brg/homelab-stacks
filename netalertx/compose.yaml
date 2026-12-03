@@ -1,0 +1,40 @@
+# NetAlertX (B-57, 3.7): inventário da LAN principal por ARP. Rede do host porque o
+# varrimento ARP precisa dela; só as capacidades de rede e as do arranque (troca para o
+# utilizador 20211). Configuração e base de dados no IronWolf; logs em tmpfs.
+# Sem os sysctls de arp_ignore/arp_announce do exemplo oficial: com a rede do host
+# mudariam o próprio Pi 5.
+services:
+  netalertx:
+    image: ghcr.io/netalertx/netalertx:26.11.1
+    container_name: netalertx
+    restart: unless-stopped
+    network_mode: host
+    read_only: true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+      - NET_BIND_SERVICE
+      - CHOWN
+      - SETUID
+      - SETGID
+    volumes:
+      - /srv/dev-disk-by-uuid-d9adc1b3-9d62-46d5-894b-88e1aba73c45/docker/appdata/netalertx:/data
+      - /etc/localtime:/etc/localtime:ro
+    tmpfs:
+      - "/tmp:mode=1700,uid=0,gid=0,rw,noexec,nosuid,nodev,async,noatime,nodiratime"
+    environment:
+      PUID: 20211
+      PGID: 20211
+      LISTEN_ADDR: 0.0.0.0
+      PORT: 20211
+      GRAPHQL_PORT: 20212
+      ALWAYS_FRESH_INSTALL: "false"
+      NETALERTX_DEBUG: 0
+    mem_limit: 768m
+    pids_limit: 512
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
